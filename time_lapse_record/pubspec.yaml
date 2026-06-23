@@ -1,0 +1,55 @@
+name: time_lapse_record
+description: "基于照片对齐与堆栈显示的通用时间变化追踪平台"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 路由管理
+  go_router: ^14.2.0
+
+  # 状态管理
+  flutter_bloc: ^8.1.5
+  equatable: ^2.0.5
+
+  # 本地存储
+  sqflite: ^2.3.3
+  path_provider: ^2.1.3
+  path: ^1.9.0
+
+  # 相机相关
+  camera: ^0.11.0+1
+
+  # 图像处理
+  image: ^4.2.0
+
+  # 视频生成
+  ffmpeg_kit_flutter: ^6.0.3
+
+  # UI 组件
+  cupertino_icons: ^1.0.6
+  google_fonts: ^6.2.1
+  flutter_animate: ^4.5.0
+
+  # 工具类
+  uuid: ^4.4.0
+  intl: ^0.19.0
+  share_plus: ^9.0.0
+  permission_handler: ^11.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
