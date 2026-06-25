@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import '../../constants/enums.dart';
+import '../../../../core/constants/enums.dart';
 
 /// 合集实体
 /// 代表一个时间变化记录合集

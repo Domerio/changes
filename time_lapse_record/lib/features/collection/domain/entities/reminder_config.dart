@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import '../../constants/enums.dart';
+import '../../../../core/constants/enums.dart';
 
 /// 提醒配置实体
 class ReminderConfig extends Equatable {

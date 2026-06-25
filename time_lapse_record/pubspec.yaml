@@ -28,9 +28,6 @@ dependencies:
   # 图像处理
   image: ^4.2.0
 
-  # 视频生成
-  ffmpeg_kit_flutter: ^6.0.3
-
   # UI 组件
   cupertino_icons: ^1.0.6
   google_fonts: ^6.2.1
