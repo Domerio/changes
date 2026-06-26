@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../domain/entities/collection.dart';
 import '../../domain/repositories/collection_repository.dart';
 import '../../../alignment/domain/repositories/photo_repository.dart';
+import '../../../../core/constants/enums.dart';
 
 // Events
 abstract class CollectionEvent extends Equatable {

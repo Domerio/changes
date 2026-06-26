@@ -8,6 +8,7 @@ import '../../features/alignment/presentation/pages/alignment_page.dart';
 import '../../features/stack_view/presentation/pages/stack_view_page.dart';
 import '../../features/video/presentation/pages/video_generation_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/crop/presentation/pages/crop_page.dart';
 
 /// 应用路由配置
 /// 使用 go_router 管理页面导航
@@ -20,6 +21,7 @@ class AppRouter {
   static const String collectionDetail = '/collection/:id';
   static const String capture = '/collection/:id/capture';
   static const String alignment = '/collection/:id/alignment';
+  static const String crop = '/collection/:id/crop';
   static const String stackView = '/collection/:id/stack';
   static const String videoGeneration = '/collection/:id/video';
   static const String settings = '/settings';
@@ -76,6 +78,22 @@ class AppRouter {
               return AlignmentPage(
                 collectionId: collectionId,
                 photoId: photoId,
+              );
+            },
+          ),
+
+          // 图片裁剪页面
+          GoRoute(
+            path: 'crop',
+            name: 'crop',
+            builder: (context, state) {
+              final collectionId = state.pathParameters['id']!;
+              final imagePath = state.uri.queryParameters['imagePath']!;
+              final photoId = state.uri.queryParameters['photoId']!;
+              return CropPage(
+                imagePath: imagePath,
+                photoId: photoId,
+                collectionId: collectionId,
               );
             },
           ),

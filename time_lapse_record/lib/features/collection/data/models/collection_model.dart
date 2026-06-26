@@ -1,6 +1,6 @@
 import 'dart:convert';
 import '../../domain/entities/collection.dart';
-import '../../../core/constants/enums.dart';
+import '../../../../core/constants/enums.dart';
 
 /// 合集数据模型（用于 SQLite 持久化）
 class CollectionModel {

@@ -23,13 +23,18 @@ dependencies:
   path: ^1.9.0
 
   # 相机相关
-  camera: ^0.11.0+1
+  camera: ^0.11.4
+  camera_android: ^0.10.10+18
+
+dependency_overrides:
+  camera_android_camerax:
+
 
   # 图像处理
   image: ^4.2.0
 
-  # 视频生成
-  ffmpeg_kit_flutter: ^6.0.3
+  # 视频生成（暂时注释，先验证 sqflite 问题）
+  # ffmpeg_kit_flutter: ^6.0.3
 
   # UI 组件
   cupertino_icons: ^1.0.6

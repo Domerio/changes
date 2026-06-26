@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'dart:io';
 import '../../../alignment/domain/entities/photo.dart';
 import '../../../alignment/domain/repositories/photo_repository.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -165,28 +166,24 @@ class _StackViewPageState extends State<StackViewPage> {
         final index = entry.key;
         final photo = entry.value;
         final photoOpacity = (index + 1) / displayPhotos.length * _opacity;
+        final file = File(photo.alignedImagePath ?? photo.imagePath);
 
         return Opacity(
           opacity: photoOpacity,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              color: Colors.grey[200],
-            ),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.photo_outlined, size: 64, color: Colors.grey),
-                  const SizedBox(height: 8),
-                  Text(
-                    '照片 ${_photos.indexOf(photo) + 1}',
-                    style: const TextStyle(color: Colors.grey),
+          child: file.existsSync()
+              ? Image.file(
+                  file,
+                  fit: BoxFit.contain,
+                )
+              : Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: Colors.grey[200],
                   ),
-                ],
-              ),
-            ),
-          ),
+                  child: const Center(
+                    child: Icon(Icons.broken_image_outlined, size: 64, color: Colors.grey),
+                  ),
+                ),
         );
       }).toList(),
     );
@@ -200,6 +197,8 @@ class _StackViewPageState extends State<StackViewPage> {
 
     final photo1 = _photos[_currentPhotoIndex];
     final photo2 = _photos[(_currentPhotoIndex + 1) % _photos.length];
+    final file1 = File(photo1.alignedImagePath ?? photo1.imagePath);
+    final file2 = File(photo2.alignedImagePath ?? photo2.imagePath);
 
     return Row(
       children: [
@@ -215,15 +214,14 @@ class _StackViewPageState extends State<StackViewPage> {
                 Expanded(
                   child: ClipRRect(
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.photo_outlined, size: 48, color: Colors.grey),
-                          Text('照片 ${_photos.indexOf(photo1) + 1} (较早)'),
-                        ],
-                      ),
-                    ),
+                    child: file1.existsSync()
+                        ? Image.file(
+                            file1,
+                            fit: BoxFit.contain,
+                          )
+                        : const Center(
+                            child: Icon(Icons.broken_image_outlined, size: 48, color: Colors.grey),
+                          ),
                   ),
                 ),
                 Container(
@@ -233,7 +231,7 @@ class _StackViewPageState extends State<StackViewPage> {
                     borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
                   ),
                   child: Text(
-                    'Before',
+                    'Before - 第${_currentPhotoIndex + 1}张',
                     style: TextStyle(color: AppTheme.primaryColor),
                   ),
                 ),
@@ -253,15 +251,14 @@ class _StackViewPageState extends State<StackViewPage> {
                 Expanded(
                   child: ClipRRect(
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.photo_outlined, size: 48, color: Colors.grey),
-                          Text('照片 ${_photos.indexOf(photo2) + 1} (较晚)'),
-                        ],
-                      ),
-                    ),
+                    child: file2.existsSync()
+                        ? Image.file(
+                            file2,
+                            fit: BoxFit.contain,
+                          )
+                        : const Center(
+                            child: Icon(Icons.broken_image_outlined, size: 48, color: Colors.grey),
+                          ),
                   ),
                 ),
                 Container(
@@ -271,7 +268,7 @@ class _StackViewPageState extends State<StackViewPage> {
                     borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
                   ),
                   child: Text(
-                    'After',
+                    'After - 第${(_currentPhotoIndex + 2) % _photos.length + 1}张',
                     style: TextStyle(color: AppTheme.accentColor),
                   ),
                 ),
@@ -329,6 +326,9 @@ class _StackViewPageState extends State<StackViewPage> {
         itemCount: _photos.length,
         itemBuilder: (context, index) {
           final isSelected = index == _currentPhotoIndex;
+          final photo = _photos[index];
+          final file = File(photo.alignedImagePath ?? photo.imagePath);
+          
           return GestureDetector(
             onTap: () => setState(() => _currentPhotoIndex = index),
             child: Container(
@@ -342,14 +342,24 @@ class _StackViewPageState extends State<StackViewPage> {
                 ),
                 color: Colors.grey[100],
               ),
-              child: Center(
-                child: Text(
-                  '${index + 1}',
-                  style: TextStyle(
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    color: isSelected ? AppTheme.primaryColor : Colors.grey,
-                  ),
-                ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: file.existsSync()
+                    ? Image.file(
+                        file,
+                        fit: BoxFit.cover,
+                        width: 60,
+                        height: 80,
+                      )
+                    : Center(
+                        child: Text(
+                          '${index + 1}',
+                          style: TextStyle(
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            color: isSelected ? AppTheme.primaryColor : Colors.grey,
+                          ),
+                        ),
+                      ),
               ),
             ),
           );

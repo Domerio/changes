@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
 import 'dart:io';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../alignment/domain/entities/photo.dart';
+import '../../../alignment/domain/repositories/photo_repository.dart';
+import '../../../collection/domain/repositories/collection_repository.dart';
 
 /// 引导式拍照页面
 class CapturePage extends StatefulWidget {
@@ -80,12 +84,20 @@ class _CapturePageState extends State<CapturePage> with WidgetsBindingObserver {
   Future<void> _setupCameraController(CameraDescription camera) async {
     _controller = CameraController(
       camera,
-      ResolutionPreset.high,
+      ResolutionPreset.medium,
       enableAudio: false,
     );
 
     try {
       await _controller!.initialize();
+      
+      debugPrint('相机预览尺寸: ${_controller!.value.previewSize}');
+      debugPrint('相机宽高比: ${_controller!.value.aspectRatio}');
+      debugPrint('相机是否初始化: ${_controller!.value.isInitialized}');
+      debugPrint('设备方向: ${_controller!.value.deviceOrientation}');
+      debugPrint('预览是否暂停: ${_controller!.value.isPreviewPaused}');
+      debugPrint('传感器方向: ${camera.sensorOrientation}');
+      
       if (mounted) {
         setState(() {
           _isInitialized = true;
@@ -111,6 +123,7 @@ class _CapturePageState extends State<CapturePage> with WidgetsBindingObserver {
     setState(() => _isTakingPicture = true);
 
     try {
+      // 拍照
       final XFile image = await _controller!.takePicture();
 
       // 保存到应用文档目录
@@ -123,6 +136,29 @@ class _CapturePageState extends State<CapturePage> with WidgetsBindingObserver {
       final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
       final savedPath = '${photosDir.path}/$fileName';
       await File(image.path).copy(savedPath);
+
+      // 保存到数据库
+      final photoRepository = context.read<PhotoRepository>();
+      final photo = Photo(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        collectionId: widget.collectionId,
+        imagePath: savedPath,
+        capturedAt: DateTime.now(),
+      );
+      await photoRepository.addPhoto(photo);
+
+      // 更新合集的封面和照片数量
+      final collectionRepository = context.read<CollectionRepository>();
+      final collection = await collectionRepository.getCollectionById(widget.collectionId);
+      if (collection != null) {
+        final photos = await photoRepository.getPhotosByCollectionId(widget.collectionId);
+        final updatedCollection = collection.copyWith(
+          photoCount: photos.length,
+          coverImagePath: savedPath,
+          updatedAt: DateTime.now(),
+        );
+        await collectionRepository.updateCollection(updatedCollection);
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -146,47 +182,38 @@ class _CapturePageState extends State<CapturePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitialized || _controller == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            // 相机预览
-            if (_isInitialized && _controller != null)
-              Positioned.fill(
-                child: AspectRatio(
-                  aspectRatio: _controller!.value.aspectRatio,
-                  child: CameraPreview(_controller!),
-                ),
-              )
-            else
-              const Center(
-                child: CircularProgressIndicator(color: Colors.white),
-              ),
-
-            // 顶部导航栏
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: _buildTopBar(),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // 相机预览（居中，4:3 比例）
+          Center(
+            child: AspectRatio(
+              aspectRatio: 3 / 4,
+              child: CameraPreview(_controller!),
             ),
-
-            // 基准线叠加层
-            if (_isInitialized)
-              Positioned.fill(
-                child: _buildBaselineOverlay(),
-              ),
-
-            // 底部控制栏
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: _buildBottomBar(),
+          ),
+          // 网格辅助线（居中，4:3 比例）
+          Center(
+            child: AspectRatio(
+              aspectRatio: 3 / 4,
+              child: _buildGridOverlay(),
             ),
-          ],
-        ),
+          ),
+          // 底部控制栏
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: _buildBottomBar(),
+          ),
+        ],
       ),
     );
   }

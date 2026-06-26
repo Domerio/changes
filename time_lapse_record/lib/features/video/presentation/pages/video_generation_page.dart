@@ -170,7 +170,7 @@ class _VideoGenerationPageState extends State<VideoGenerationPage> {
                 const SizedBox(height: 24),
 
                 // 生成预估信息
-                _build预估信息(),
+                _buildEstimateInfo(),
               ],
             ),
           ),
@@ -247,7 +247,7 @@ class _VideoGenerationPageState extends State<VideoGenerationPage> {
   }
 
   /// 构建预估信息
-  Widget _build预估信息() {
+  Widget _buildEstimateInfo() {
     final duration = _photos.length / _frameRate;
 
     return Container(

@@ -41,11 +41,11 @@ class CollectionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 类型标签
+                    // 类型标签 - 缩小字体并限制宽度
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
+                        horizontal: 4,
+                        vertical: 1,
                       ),
                       decoration: BoxDecoration(
                         color: AppTheme.primaryColor.withValues(alpha: 0.1),
@@ -54,33 +54,36 @@ class CollectionCard extends StatelessWidget {
                       child: Text(
                         collection.type.label,
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 9,
                           color: AppTheme.primaryColor,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
                     const SizedBox(height: 4),
-                    // 标题
-                    Text(
-                      collection.title,
-                      style: Theme.of(context).textTheme.titleMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    // 标题 - 限制最大行数防止溢出
+                    Expanded(
+                      child: Text(
+                        collection.title,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                    const Spacer(),
                     // 照片数量和更新时间
                     Row(
                       children: [
                         Icon(
                           Icons.photo_outlined,
-                          size: 14,
+                          size: 12,
                           color: Theme.of(context).textTheme.bodySmall?.color,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 2),
                         Text(
                           '${collection.photoCount} 张',
-                          style: Theme.of(context).textTheme.bodySmall,
+                          style: Theme.of(context).textTheme.labelSmall,
                         ),
                         const Spacer(),
                         Text(

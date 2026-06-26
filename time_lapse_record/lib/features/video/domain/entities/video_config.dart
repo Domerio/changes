@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import '../../../constants/enums.dart';
+import '../../../../core/constants/enums.dart';
 
 /// 视频生成配置实体
 class VideoConfig extends Equatable {

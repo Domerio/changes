@@ -7,8 +7,33 @@ import '../../../../core/constants/enums.dart';
 
 /// 合集列表页面
 /// 首页展示所有合集卡片
-class CollectionListPage extends StatelessWidget {
+class CollectionListPage extends StatefulWidget {
   const CollectionListPage({super.key});
+
+  @override
+  State<CollectionListPage> createState() => _CollectionListPageState();
+}
+
+class _CollectionListPageState extends State<CollectionListPage> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // 当应用从后台恢复时刷新列表
+    if (state == AppLifecycleState.resumed) {
+      context.read<CollectionBloc>().add(LoadCollections());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +141,11 @@ class CollectionListPage extends StatelessWidget {
           final collection = state.collections[index];
           return CollectionCard(
             collection: collection,
-            onTap: () => context.push('/collection/${collection.id}'),
+            onTap: () {
+              context.push('/collection/${collection.id}').then((_) {
+                context.read<CollectionBloc>().add(LoadCollections());
+              });
+            },
             onDelete: () => _showDeleteDialog(context, collection.id),
           );
         },
